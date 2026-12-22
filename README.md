@@ -16,6 +16,7 @@ Projeto open-source ultra-leve para transformar o **Meoflix FLIXTER** (Android 7
 
 | Console / Sistema | Pasta de ROMs | Core RetroArch (32-bit) | Exemplos testados/alvos |
 | :--- | :--- | :--- | :--- |
+| **Capcom / CPS (1, 2 e 3)** | `ROMs/cps` | `fbneo_libretro_android.so` | Street Fighter II, Alpha 1/2/3, SF III 3rd Strike, Marvel vs. Capcom |
 | **Neo Geo** | `ROMs/neogeo` | `fbneo_libretro_android.so` | Metal Slug 1, 2, X, 3, 4, 5 |
 | **Arcade (Midway / MAME)** | `ROMs/arcade` | `mame2003_plus_libretro_android.so` | Mortal Kombat 1, 2, 3, UMK3 |
 | **PlayStation 1** | `ROMs/ps1` | `pcsx_rearmed_libretro_android.so` | Mortal Kombat Trilogy, MK4 |

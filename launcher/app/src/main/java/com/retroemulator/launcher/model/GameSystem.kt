@@ -11,6 +11,17 @@ enum class GameSystem(
     val extensions: Set<String>,
     val badgeColor: Int
 ) {
+    CAPCOM_CPS(
+        id = "cps",
+        folderName = "cps",
+        folderAliases = setOf("cps", "cps1", "cps2", "cps3", "capcom"),
+        shortLabel = "CAPCOM",
+        displayName = "Capcom / CPS",
+        coreFile = "fbneo_libretro_android.so",
+        coreDisplayName = "FinalBurn Neo",
+        extensions = setOf("zip", "7z"),
+        badgeColor = 0xFF22C55E.toInt()
+    ),
     NEOGEO(
         id = "neogeo",
         folderName = "neogeo",

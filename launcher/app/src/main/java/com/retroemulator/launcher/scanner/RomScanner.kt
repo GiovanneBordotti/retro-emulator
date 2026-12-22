@@ -36,13 +36,29 @@ object RomScanner {
         "mk2" to "Mortal Kombat II",
         "mk3" to "Mortal Kombat 3",
         "umk3" to "Ultimate Mortal Kombat 3",
-        "sf2" to "Street Fighter II",
+        "sf" to "Street Fighter",
+        "sf2" to "Street Fighter II: The World Warrior",
         "sf2ce" to "Street Fighter II: Champion Edition",
+        "sf2hf" to "Street Fighter II: Hyper Fighting",
+        "sf2t" to "Street Fighter II: Hyper Fighting",
+        "ssf2" to "Super Street Fighter II",
         "ssf2t" to "Super Street Fighter II Turbo",
+        "sfa" to "Street Fighter Alpha",
         "sfa2" to "Street Fighter Alpha 2",
         "sfa3" to "Street Fighter Alpha 3",
+        "sfiii" to "Street Fighter III: New Generation",
+        "sfiii2" to "Street Fighter III: 2nd Impact",
+        "sfiii3" to "Street Fighter III: 3rd Strike",
+        "sfiii3n" to "Street Fighter III: 3rd Strike",
+        "sfiii3nr1" to "Street Fighter III: 3rd Strike",
+        "msh" to "Marvel Super Heroes",
+        "mshvsf" to "Marvel Super Heroes vs. Street Fighter",
         "mvsc" to "Marvel vs. Capcom",
         "xmvsf" to "X-Men vs. Street Fighter",
+        "vsav" to "Vampire Savior (Darkstalkers 3)",
+        "dstlk" to "Darkstalkers",
+        "avsp" to "Alien vs. Predator",
+        "ddsom" to "Dungeons & Dragons: Shadow over Mystara",
         "kof94" to "The King of Fighters '94",
         "kof95" to "The King of Fighters '95",
         "kof96" to "The King of Fighters '96",
@@ -255,7 +271,7 @@ object RomScanner {
 
     private fun formatTitle(baseName: String, system: GameSystem): String {
         val key = baseName.lowercase(Locale.ROOT)
-        if (system == GameSystem.NEOGEO || system == GameSystem.ARCADE) {
+        if (system == GameSystem.CAPCOM_CPS || system == GameSystem.NEOGEO || system == GameSystem.ARCADE) {
             ARCADE_TITLES[key]?.let { return it }
         }
         // Clean common ROM tags like (USA), [!] and underscores for crisp TV readability

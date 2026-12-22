@@ -396,7 +396,7 @@ class MainActivity : Activity() {
         if (game == null) {
             coverLoader.load(imgCover, null)
             txtSelectedTitle.text = getString(R.string.app_name)
-            txtSelectedMeta.text = "Pronto para Neo Geo, Arcade, PS1, SNES, Mega Drive, GBA e NES."
+            txtSelectedMeta.text = "Pronto para Capcom/CPS, Neo Geo, Arcade, PS1, SNES, Mega Drive, GBA e NES."
             btnPlay.isEnabled = false
             btnPlay.alpha = 0.5f
             return

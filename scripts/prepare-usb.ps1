@@ -13,7 +13,7 @@ if (-not (Test-Path $DriveRoot)) {
 
 $RepoRoot = Split-Path -Parent $PSScriptRoot
 $RomsRoot = Join-Path $DriveRoot "ROMs"
-$Systems = @("neogeo", "arcade", "ps1", "snes", "megadrive", "gba", "nes")
+$Systems = @("cps", "neogeo", "arcade", "ps1", "snes", "megadrive", "gba", "nes")
 
 Write-Host "Preparando estrutura de pastas em $RomsRoot ..." -ForegroundColor Cyan
 
@@ -36,6 +36,7 @@ ESTRUTURA DE ROMS — RETRO EMULATOR (MEOFLIX FLIXTER)
 ====================================================
 
 Coloque seus jogos nas pastas correspondentes:
+- ROMs\cps        -> Street Fighter II, Alpha 1/2/3, SF III 3rd Strike, Marvel vs Capcom (.zip)
 - ROMs\neogeo     -> Metal Slug 1, 2, X, 3, 4, 5 (.zip) + arquivo BIOS neogeo.zip
 - ROMs\arcade     -> Mortal Kombat 1, 2, 3, UMK3 e arcades MAME 2003-Plus (.zip)
 - ROMs\ps1        -> Mortal Kombat Trilogy, MK4 e classicos PS1 (.chd, .pbp ou .cue+.bin)
