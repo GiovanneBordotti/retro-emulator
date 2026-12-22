@@ -1,0 +1,29 @@
+# Gradle / Android build outputs
+.gradle/
+**/build/
+**/local.properties
+*.apk
+*.ap_
+*.aab
+*.dex
+*.class
+*.keystore
+*.jks
+
+# IDE
+.idea/
+*.iml
+.vscode/
+
+# OS / Temp
+.DS_Store
+Thumbs.db
+__pycache__/
+*.pyc
+
+# Local downloads / ROMs (never commit ROMs or BIOS files!)
+dist/
+roms/
+ROMs/
+bios/
+BIOS/
