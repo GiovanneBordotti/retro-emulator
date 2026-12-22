@@ -10,7 +10,7 @@ New-Item -ItemType Directory -Force -Path $DistDir | Out-Null
 if ([string]::IsNullOrWhiteSpace($Version)) {
     Write-Host "Consultando ultima versao estavel do RetroArch no Libretro Buildbot..." -ForegroundColor Cyan
     $indexHtml = (Invoke-WebRequest -Uri "https://buildbot.libretro.com/stable/" -UseBasicParsing).Content
-    $matches = [regex]::Matches($indexHtml, 'href="([0-9]+\.[0-9]+(?:\.[0-9]+)?)/"')
+    $matches = [regex]::Matches($indexHtml, 'href="(?:/stable/)?([0-9]+\.[0-9]+(?:\.[0-9]+)?)/"')
     $versions = $matches | ForEach-Object { $_.Groups[1].Value } | Sort-Object -Unique {
         $parts = $_.Split('.')
         [version]::new(
