@@ -73,7 +73,20 @@ object RetroArchLauncher {
         val dataDir = "/data/data/$pkg"
         val externalFilesDir = "$sdcardPath/Android/data/$pkg/files"
         val corePath = "$dataDir/cores/${game.system.coreFile}"
-        val configFile = resolveConfigFile(context, game, externalFilesDir)
+
+        // Check that RetroArch has been opened at least once so its base retroarch.cfg & directories exist
+        val baseCfg = File(externalFilesDir, "retroarch.cfg")
+        if (!baseCfg.exists()) {
+            return LaunchResult(
+                false,
+                "Abra o RetroArch 1 vez primeiro (botão RETROARCH), aceite as permissões e baixe o núcleo ${game.system.coreDisplayName}!"
+            )
+        }
+
+        // Safely merge our user settings into RetroArch's real retroarch.cfg (preserving all internal paths)
+        val mergedCfg = LauncherSettings.syncRetroArchConfig(context, pkg)
+        val configFile = mergedCfg?.absolutePath ?: baseCfg.absolutePath
+
         val defaultIme = Settings.Secure.getString(
             context.contentResolver,
             Settings.Secure.DEFAULT_INPUT_METHOD
@@ -82,7 +95,7 @@ object RetroArchLauncher {
         val intent = Intent(Intent.ACTION_MAIN).apply {
             component = ComponentName(pkg, RETRO_ACTIVITY)
             addCategory(Intent.CATEGORY_LAUNCHER)
-            addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_RESET_TASK_IF_NEEDED)
+            addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
             putExtra("ROM", game.romFile.absolutePath)
             putExtra("LIBRETRO", corePath)
             putExtra("CONFIGFILE", configFile)
@@ -91,7 +104,7 @@ object RetroArchLauncher {
             putExtra("SDCARD", sdcardPath)
             putExtra("EXTERNAL", externalFilesDir)
             putExtra("IME", defaultIme)
-            putExtra("REFRESH", 60.0)
+            putExtra("REFRESH", "60")
         }
 
         return try {
@@ -103,20 +116,5 @@ object RetroArchLauncher {
                 "Falha ao iniciar ${game.system.coreDisplayName}: ${e.localizedMessage}"
             )
         }
-    }
-
-    private fun resolveConfigFile(context: Context, game: GameEntry, externalFilesDir: String): String {
-        // 1. Always sync runtime config from LauncherSettings (aspect ratio, quick menu combo, quit combo, FPS)
-        val runtimeCfg = LauncherSettings.syncRetroArchConfig(context)
-        if (runtimeCfg != null && runtimeCfg.exists() && runtimeCfg.canRead()) {
-            return runtimeCfg.absolutePath
-        }
-        // 2. Fallback to USB custom config if storage write is unavailable
-        val romRoot = game.romFile.parentFile?.parentFile
-        val usbCustomCfg = romRoot?.let { File(it, "config/retroarch-meoflix-s905w.cfg") }
-        if (usbCustomCfg != null && usbCustomCfg.exists() && usbCustomCfg.canRead()) {
-            return usbCustomCfg.absolutePath
-        }
-        return "$externalFilesDir/retroarch.cfg"
     }
 }

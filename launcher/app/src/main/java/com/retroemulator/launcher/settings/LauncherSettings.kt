@@ -92,7 +92,7 @@ object LauncherSettings {
             .putInt(KEY_MENU_COMBO, prefs.menuCombo.raValue)
             .putInt(KEY_QUIT_COMBO, prefs.quitCombo.raValue)
             .apply()
-        syncRetroArchConfig(context, prefs)
+        syncRetroArchConfig(context, "com.retroarch.ra32", prefs)
     }
 
     fun resetDefaults(context: Context): LauncherPrefs {
@@ -102,87 +102,76 @@ object LauncherSettings {
     }
 
     /**
-     * Generates a clean RetroArch 32-bit config tuned for Meoflix FLIXTER (Mali-450 GL ES 2.0 + 1 GB RAM)
-     * with the user's chosen aspect ratio, smooth filter, FPS overlay, Quick Menu combo, and Quit combo.
+     * Safely merges our Mali-450 / user settings directly INTO RetroArch's real retroarch.cfg
+     * so we NEVER wipe out RetroArch's internal libretro_directory, assets_directory,
+     * joypad_autoconfig_dir, or system_directory (which causes black-screen freezes on launch).
      */
-    fun syncRetroArchConfig(context: Context, prefs: LauncherPrefs = load(context)): File? {
-        val cfgContent = buildRetroArchConfigText(prefs)
-
-        val candidates = listOfNotNull(
-            File(Environment.getExternalStorageDirectory(), "RetroEmulator/retroarch-runtime.cfg"),
-            context.getExternalFilesDir(null)?.let { File(it, "retroarch-runtime.cfg") }
-        )
-
-        for (target in candidates) {
-            try {
-                target.parentFile?.mkdirs()
-                target.writeText(cfgContent, Charsets.UTF_8)
-                if (target.exists() && target.canRead()) {
-                    return target
-                }
-            } catch (_: Exception) {
-                // Fallback to next candidate
-            }
+    fun syncRetroArchConfig(
+        context: Context,
+        retroArchPkg: String = "com.retroarch.ra32",
+        prefs: LauncherPrefs = load(context)
+    ): File? {
+        val sdcard = Environment.getExternalStorageDirectory()
+        val realCfg = File(sdcard, "Android/data/$retroArchPkg/files/retroarch.cfg")
+        if (!realCfg.exists() || !realCfg.canRead()) {
+            return null
         }
-        return null
+
+        val overrides = buildOverridesMap(prefs)
+        return try {
+            val existingLines = realCfg.readLines(Charsets.UTF_8)
+            val updatedKeys = HashSet<String>()
+            val merged = ArrayList<String>(existingLines.size + overrides.size)
+
+            for (line in existingLines) {
+                val trimmed = line.trim()
+                val eqIdx = trimmed.indexOf('=')
+                if (eqIdx > 0 && !trimmed.startsWith("#")) {
+                    val key = trimmed.substring(0, eqIdx).trim()
+                    val newVal = overrides[key]
+                    if (newVal != null) {
+                        merged.add("$key = \"$newVal\"")
+                        updatedKeys.add(key)
+                        continue
+                    }
+                }
+                merged.add(line)
+            }
+
+            for ((key, value) in overrides) {
+                if (!updatedKeys.contains(key)) {
+                    merged.add("$key = \"$value\"")
+                }
+            }
+
+            realCfg.writeText(merged.joinToString("\n") + "\n", Charsets.UTF_8)
+            realCfg
+        } catch (_: Exception) {
+            realCfg
+        }
     }
 
-    fun buildRetroArchConfigText(prefs: LauncherPrefs): String {
-        val smoothStr = if (prefs.bilinearSmooth) "true" else "false"
-        val intScaleStr = if (prefs.aspectMode.integerScale) "true" else "false"
-        val fpsStr = if (prefs.showFps) "true" else "false"
-
-        return """
-            # Gerado automaticamente pelo Retro Emulator — Meoflix FLIXTER
-            # Hardware alvo: Android 7.0 | armeabi-v7a | Mali-450 (GL ES 2.0) | 1 GB RAM
-
-            video_driver = "gl"
-            video_threaded = "true"
-            video_vsync = "true"
-            video_hard_sync = "false"
-            video_shader_enable = "false"
-            video_smooth = "$smoothStr"
-            video_scale_integer = "$intScaleStr"
-            aspect_ratio_index = "${prefs.aspectMode.raIndex}"
-            video_crop_overscan = "true"
-            video_fullscreen = "true"
-            video_max_swapchain_images = "3"
-            video_frame_delay = "0"
-            video_font_enable = "true"
-
-            audio_driver = "opensl"
-            audio_enable = "true"
-            audio_sync = "true"
-            audio_latency = "64"
-            audio_out_rate = "44100"
-            audio_resampler = "nearest"
-
-            rewind_enable = "false"
-            run_ahead_enabled = "false"
-            cheevos_enable = "false"
-            discord_allow = "false"
-            network_cmd_enable = "false"
-            pause_nonactive = "true"
-
-            menu_driver = "ozone"
-            menu_show_advanced_settings = "true"
-            input_overlay_enable = "false"
-            input_overlay_hide_in_menu = "true"
-            menu_pause_libretro = "true"
-            menu_mouse_enable = "true"
-            menu_pointer_enable = "false"
-
-            input_autodetect_enable = "true"
-            input_max_users = "2"
-            input_menu_toggle_gamepad_combo = "${prefs.menuCombo.raValue}"
-            input_quit_gamepad_combo = "${prefs.quitCombo.raValue}"
-            quit_press_twice = "false"
-
-            core_updater_buildbot_cores_url = "https://buildbot.libretro.com/nightly/android/latest/armeabi-v7a/"
-            core_updater_auto_extract_archive = "true"
-
-            fps_show = "$fpsStr"
-            memory_show = "false"
-        """.trimIndent() + "\n"
+    private fun buildOverridesMap(prefs: LauncherPrefs): LinkedHashMap<String, String> {
+        val map = LinkedHashMap<String, String>()
+        // Mali-450 (OpenGL ES 2.0): use gl and keep threaded video off to avoid EGL freeze on external intents
+        map["video_driver"] = "gl"
+        map["video_threaded"] = "false"
+        map["video_shader_enable"] = "false"
+        map["video_hard_sync"] = "false"
+        map["video_smooth"] = if (prefs.bilinearSmooth) "true" else "false"
+        map["video_scale_integer"] = if (prefs.aspectMode.integerScale) "true" else "false"
+        map["aspect_ratio_index"] = prefs.aspectMode.raIndex.toString()
+        map["audio_driver"] = "opensl"
+        map["audio_latency"] = "64"
+        map["rewind_enable"] = "false"
+        map["run_ahead_enabled"] = "false"
+        map["input_overlay_enable"] = "false"
+        map["input_overlay_hide_in_menu"] = "true"
+        map["input_autodetect_enable"] = "true"
+        map["input_menu_toggle_gamepad_combo"] = prefs.menuCombo.raValue.toString()
+        map["input_quit_gamepad_combo"] = prefs.quitCombo.raValue.toString()
+        map["quit_press_twice"] = "false"
+        map["fps_show"] = if (prefs.showFps) "true" else "false"
+        return map
     }
 }
