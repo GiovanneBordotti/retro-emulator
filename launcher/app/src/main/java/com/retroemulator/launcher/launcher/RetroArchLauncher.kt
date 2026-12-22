@@ -95,7 +95,11 @@ object RetroArchLauncher {
         val intent = Intent(Intent.ACTION_MAIN).apply {
             component = ComponentName(pkg, RETRO_ACTIVITY)
             addCategory(Intent.CATEGORY_LAUNCHER)
-            addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            addFlags(
+                Intent.FLAG_ACTIVITY_NEW_TASK or
+                    Intent.FLAG_ACTIVITY_CLEAR_TOP or
+                    Intent.FLAG_ACTIVITY_CLEAR_TASK
+            )
             putExtra("ROM", game.romFile.absolutePath)
             putExtra("LIBRETRO", corePath)
             putExtra("CONFIGFILE", configFile)

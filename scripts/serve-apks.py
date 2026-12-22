@@ -28,6 +28,7 @@ def discover_downloads() -> list[dict]:
     items = []
 
     release_apk = REPO_ROOT / "launcher" / "app" / "build" / "outputs" / "apk" / "release" / "app-release.apk"
+    published_apk = REPO_ROOT / "releases" / "retro-emulator-launcher.apk"
     debug_apk = REPO_ROOT / "launcher" / "app" / "build" / "outputs" / "apk" / "debug" / "app-debug.apk"
     if release_apk.is_file():
         items.append({
@@ -35,6 +36,14 @@ def discover_downloads() -> list[dict]:
             "title": "Retro Emulator Launcher (Release)",
             "desc": "Interface ultra-leve propria para o Meoflix FLIXTER",
             "path": release_apk,
+            "css": "primary",
+        })
+    elif published_apk.is_file():
+        items.append({
+            "slug": "retro-emulator-launcher.apk",
+            "title": "Retro Emulator Launcher (Release)",
+            "desc": "Interface ultra-leve propria para o Meoflix FLIXTER",
+            "path": published_apk,
             "css": "primary",
         })
     elif debug_apk.is_file():

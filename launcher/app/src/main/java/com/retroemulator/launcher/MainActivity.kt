@@ -244,8 +244,11 @@ class MainActivity : Activity() {
         }
 
         gameListView.setOnItemClickListener { _, _, position, _ ->
-            selectGame(position)
-            launchSelectedGame()
+            if (selectedGameIndex == position) {
+                launchSelectedGame()
+            } else {
+                selectGame(position)
+            }
         }
 
         btnPlay.setOnClickListener { launchSelectedGame() }

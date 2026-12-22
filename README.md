@@ -48,20 +48,15 @@ retro-emulator/
 
 ## Como usar (passo a passo)
 
-### 1. Compilar o Launcher (no PC)
-```powershell
-cd launcher
-.\gradlew.bat assembleRelease
-```
-O APK gerado fica em `launcher\app\build\outputs\apk\release\` (ou `assembleDebug` para testes rápidos).
+### 1. Obter os APKs
+- **Retro Emulator Launcher (já compilado, `v1.0.2`):** disponível diretamente em [`releases/retro-emulator-launcher.apk`](releases/retro-emulator-launcher.apk) *(ou compile você mesmo com `cd launcher && .\gradlew.bat assembleRelease`)*.
+- **RetroArch 32-bit oficial (`armeabi-v7a`, `175 MB`):** como ultrapassa o limite de 100 MB por arquivo do GitHub, baixe diretamente via script:
+  ```powershell
+  .\scripts\download-retroarch-32bit.ps1
+  ```
+  Ou pelo link oficial do Libretro Buildbot: `https://buildbot.libretro.com/stable/1.22.2/android/RetroArch_ra32.apk`
 
-### 2. Baixar o RetroArch 32-bit oficial
-```powershell
-.\scripts\download-retroarch-32bit.ps1
-```
-Isso baixa o `RetroArch_ra32.apk` oficial do Libretro Buildbot para a pasta `dist/`.
-
-### 3. Preparar o pendrive USB com as pastas de ROMs
+### 2. Preparar o pendrive USB com as pastas de ROMs
 ```powershell
 .\scripts\prepare-usb.ps1 -DriveLetter D
 ```
