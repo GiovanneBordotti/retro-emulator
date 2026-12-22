@@ -88,10 +88,12 @@ Abra o **RetroArch** → **Atualizador Online** → **Baixar Núcleo** e instale
 - `Nintendo - Game Boy Advance (gpSP)`
 - `Nintendo - NES / Famicom (FCEUmm)`
 
-### 6. Controles no Launcher
+### 6. Controles no Launcher e Dentro do Jogo
 - **D-Pad / Setas:** navegar pelos jogos e consoles
 - **L1 / R1** (ou `PageUp` / `PageDown`): alternar rapidamente entre os consoles
 - **A / Enter:** abrir o jogo direto no RetroArch
+- **Start / Botão `CONFIG`:** abrir a **Tela de Configurações** (Volume real de mídia, Brilho, Proporção de tela 4:3/16:9/Pixel Perfect, Filtro, FPS, Testador ao vivo do controle USB/Wireless e escolha dos atalhos no jogo)
 - **Y / F5:** reescanear pendrive USB e armazenamento interno
-- **X / Menu:** abrir o RetroArch diretamente (para baixar cores ou ajustar opções)
-- **Select + Start** (dentro do jogo no RetroArch): sair do emulador e voltar ao Launcher
+- **X / Menu:** abrir o RetroArch diretamente (para baixar cores ou remapear botões)
+- **Dentro do jogo — Menu Preliminar (Pausa / Save State / Load State / Botões):** **`Start + Select`** *(configurável na tela `CONFIG`)*
+- **Dentro do jogo — Sair direto e voltar ao Launcher:** **`L1 + R1 + Start + Select`** *(configurável na tela `CONFIG`)*

@@ -8,6 +8,7 @@ import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
 import android.content.pm.PackageManager
+import android.os.Build
 import android.os.Bundle
 import android.view.KeyEvent
 import android.view.LayoutInflater
@@ -27,6 +28,7 @@ import com.retroemulator.launcher.model.GameEntry
 import com.retroemulator.launcher.model.GameSystem
 import com.retroemulator.launcher.scanner.RomScanner
 import com.retroemulator.launcher.scanner.ScanResult
+import com.retroemulator.launcher.settings.LauncherSettings
 import com.retroemulator.launcher.ui.CoverLoader
 import com.retroemulator.launcher.ui.GameAdapter
 import java.util.concurrent.Executors
@@ -52,6 +54,7 @@ class MainActivity : Activity() {
     private lateinit var txtSelectedMeta: TextView
     private lateinit var btnPlay: Button
     private lateinit var btnRescan: Button
+    private lateinit var btnSettings: Button
     private lateinit var btnRetroArch: Button
 
     private lateinit var gameAdapter: GameAdapter
@@ -86,6 +89,7 @@ class MainActivity : Activity() {
 
     override fun onResume() {
         super.onResume()
+        applySavedBrightness()
         updateTelemetry()
         if (hasStoragePermission()) {
             btnPermission.visibility = View.GONE
@@ -163,6 +167,12 @@ class MainActivity : Activity() {
                     return true
                 }
 
+                KeyEvent.KEYCODE_BUTTON_START,
+                KeyEvent.KEYCODE_SETTINGS -> {
+                    openSettingsScreen()
+                    return true
+                }
+
                 KeyEvent.KEYCODE_BACK -> {
                     // Keep focus in game list and avoid exiting accidentally if used as Home launcher
                     if (visibleGames.isNotEmpty() && !gameListView.hasFocus()) {
@@ -192,6 +202,7 @@ class MainActivity : Activity() {
         txtSelectedMeta = findViewById(R.id.txtSelectedMeta)
         btnPlay = findViewById(R.id.btnPlay)
         btnRescan = findViewById(R.id.btnRescan)
+        btnSettings = findViewById(R.id.btnSettings)
         btnRetroArch = findViewById(R.id.btnRetroArch)
 
         gameAdapter = GameAdapter(this)
@@ -242,6 +253,7 @@ class MainActivity : Activity() {
             Toast.makeText(this, "Reescaneando ROMs...", Toast.LENGTH_SHORT).show()
             triggerRomScan()
         }
+        btnSettings.setOnClickListener { openSettingsScreen() }
         btnRetroArch.setOnClickListener { openRetroArchMenu() }
         btnPermission.setOnClickListener { requestStoragePermission() }
     }
@@ -270,11 +282,26 @@ class MainActivity : Activity() {
     }
 
     private fun requestStoragePermission() {
-        ActivityCompat.requestPermissions(
-            this,
-            arrayOf(Manifest.permission.READ_EXTERNAL_STORAGE),
-            REQ_STORAGE_PERMISSION
-        )
+        val perms = if (Build.VERSION.SDK_INT <= Build.VERSION_CODES.Q) {
+            arrayOf(
+                Manifest.permission.READ_EXTERNAL_STORAGE,
+                Manifest.permission.WRITE_EXTERNAL_STORAGE
+            )
+        } else {
+            arrayOf(Manifest.permission.READ_EXTERNAL_STORAGE)
+        }
+        ActivityCompat.requestPermissions(this, perms, REQ_STORAGE_PERMISSION)
+    }
+
+    private fun openSettingsScreen() {
+        startActivity(Intent(this, SettingsActivity::class.java))
+    }
+
+    private fun applySavedBrightness() {
+        val prefs = LauncherSettings.load(this)
+        val lp = window.attributes
+        lp.screenBrightness = (prefs.brightnessPercent / 100f).coerceIn(0.2f, 1.0f)
+        window.attributes = lp
     }
 
     private fun showPermissionState() {

@@ -6,10 +6,16 @@
     <string name="btn_play">JOGAR</string>
     <string name="btn_rescan">REESCANEAR</string>
     <string name="btn_retroarch">RETROARCH</string>
+    <string name="btn_settings">CONFIG</string>
+    <string name="btn_back_menu">VOLTAR AO MENU</string>
+    <string name="settings_title">CONFIGURAÇÕES — RETRO EMULATOR</string>
+    <string name="section_av">ÁUDIO, TELA E IMAGEM</string>
+    <string name="section_ingame">COMANDOS DENTRO DO JOGO (RETROARCH)</string>
+    <string name="section_controller">CONTROLE USB / WIRELESS (TESTE AO VIVO)</string>
     <string name="btn_grant_permission">LIBERAR ARMAZENAMENTO</string>
     <string name="empty_title">Nenhum jogo encontrado</string>
     <string name="empty_hint">Coloque suas ROMs no pendrive USB ou na memória interna em:\n\nROMs/cps     (Street Fighter II, Alpha, III 3rd Strike, MvC)\nROMs/neogeo  (Metal Slug 1-5, KOF)\nROMs/arcade  (Mortal Kombat 1/2/3/UMK3)\nROMs/ps1     (Mortal Kombat Trilogy, MK4, SF EX)\nROMs/snes  |  ROMs/megadrive  |  ROMs/gba  |  ROMs/nes\n\nDepois aperte Y / F5 ou clique em REESCANEAR.</string>
-    <string name="controls_legend">D-Pad: Navegar   •   L1/R1: Console   •   A / Enter: Jogar   •   Y / F5: Reescanear   •   X / Menu: RetroArch</string>
+    <string name="controls_legend">D-Pad: Navegar  •  L1/R1: Console  •  A: Jogar  •  Start: Config  •  Y: Reescanear  •  X: RetroArch</string>
     <string name="permission_needed">Permissão de armazenamento necessária para ler ROMs do pendrive e da memória interna.</string>
     <string name="retroarch_missing">RetroArch 32-bit não instalado. Instale o RetroArch_ra32.apk primeiro.</string>
 </resources>

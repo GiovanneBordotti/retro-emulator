@@ -7,6 +7,7 @@ import android.content.pm.PackageManager
 import android.os.Environment
 import android.provider.Settings
 import com.retroemulator.launcher.model.GameEntry
+import com.retroemulator.launcher.settings.LauncherSettings
 import java.io.File
 
 data class LaunchResult(
@@ -72,7 +73,7 @@ object RetroArchLauncher {
         val dataDir = "/data/data/$pkg"
         val externalFilesDir = "$sdcardPath/Android/data/$pkg/files"
         val corePath = "$dataDir/cores/${game.system.coreFile}"
-        val configFile = resolveConfigFile(game, externalFilesDir)
+        val configFile = resolveConfigFile(context, game, externalFilesDir)
         val defaultIme = Settings.Secure.getString(
             context.contentResolver,
             Settings.Secure.DEFAULT_INPUT_METHOD
@@ -104,15 +105,17 @@ object RetroArchLauncher {
         }
     }
 
-    private fun resolveConfigFile(game: GameEntry, externalFilesDir: String): String {
+    private fun resolveConfigFile(context: Context, game: GameEntry, externalFilesDir: String): String {
+        // 1. Always sync runtime config from LauncherSettings (aspect ratio, quick menu combo, quit combo, FPS)
+        val runtimeCfg = LauncherSettings.syncRetroArchConfig(context)
+        if (runtimeCfg != null && runtimeCfg.exists() && runtimeCfg.canRead()) {
+            return runtimeCfg.absolutePath
+        }
+        // 2. Fallback to USB custom config if storage write is unavailable
         val romRoot = game.romFile.parentFile?.parentFile
         val usbCustomCfg = romRoot?.let { File(it, "config/retroarch-meoflix-s905w.cfg") }
         if (usbCustomCfg != null && usbCustomCfg.exists() && usbCustomCfg.canRead()) {
             return usbCustomCfg.absolutePath
-        }
-        val appCustomCfg = File(externalFilesDir, "retroarch-meoflix-s905w.cfg")
-        if (appCustomCfg.exists() && appCustomCfg.canRead()) {
-            return appCustomCfg.absolutePath
         }
         return "$externalFilesDir/retroarch.cfg"
     }
