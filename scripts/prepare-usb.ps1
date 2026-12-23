@@ -31,6 +31,13 @@ if (Test-Path $CfgSource) {
     Write-Host "Configuracao otimizada copiada para $ConfigDestDir" -ForegroundColor Green
 }
 
+$LocalCovers = Join-Path $RepoRoot "ROMs\covers"
+if (Test-Path $LocalCovers) {
+    Copy-Item -Recurse -Force (Join-Path $LocalCovers "*") (Join-Path $RomsRoot "covers")
+    $coverCount = (Get-ChildItem (Join-Path $RomsRoot "covers") -Recurse -File).Count
+    Write-Host "Capas copiadas para o pendrive: $coverCount arquivos" -ForegroundColor Green
+}
+
 $ReadmeText = @"
 ESTRUTURA DE ROMS — RETRO EMULATOR (MEOFLIX FLIXTER)
 ====================================================
