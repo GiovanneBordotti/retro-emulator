@@ -98,5 +98,16 @@ enum class GameSystem(
         coreDisplayName = "FCEUmm",
         extensions = setOf("nes", "unf", "zip"),
         badgeColor = 0xFFFB7185.toInt()
+    ),
+    ATARI2600(
+        id = "atari2600",
+        folderName = "atari2600",
+        folderAliases = setOf("atari2600", "atari", "a2600", "2600"),
+        shortLabel = "ATARI",
+        displayName = "Atari 2600",
+        coreFile = "stella_libretro_android.so",
+        coreDisplayName = "Stella",
+        extensions = setOf("a26", "bin", "zip"),
+        badgeColor = 0xFFF97316.toInt()
     )
 }

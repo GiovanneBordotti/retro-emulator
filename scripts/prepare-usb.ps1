@@ -13,7 +13,7 @@ if (-not (Test-Path $DriveRoot)) {
 
 $RepoRoot = Split-Path -Parent $PSScriptRoot
 $RomsRoot = Join-Path $DriveRoot "ROMs"
-$Systems = @("cps", "neogeo", "arcade", "ps1", "snes", "megadrive", "gba", "nes")
+$Systems = @("cps", "neogeo", "arcade", "ps1", "snes", "megadrive", "gba", "nes", "atari2600")
 
 Write-Host "Preparando estrutura de pastas em $RomsRoot ..." -ForegroundColor Cyan
 
@@ -51,6 +51,7 @@ Coloque seus jogos nas pastas correspondentes:
 - ROMs\megadrive  -> Mega Drive (.md, .bin, .gen, .zip)
 - ROMs\gba        -> Game Boy Advance (.gba, .zip)
 - ROMs\nes        -> Nintendinho (.nes, .zip)
+- ROMs\atari2600  -> Atari 2600: Enduro, River Raid, Pitfall! (.a26, .bin, .zip)
 
 CAPAS OPCIONAIS:
 - Coloque imagens .jpg, .png ou .webp com o MESMO nome do arquivo da ROM dentro de:

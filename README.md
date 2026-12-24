@@ -24,6 +24,7 @@ Projeto open-source ultra-leve para transformar o **Meoflix FLIXTER** (Android 7
 | **Mega Drive** | `ROMs/megadrive` | `genesis_plus_gx_libretro_android.so` | Sonic, Streets of Rage, MK |
 | **Game Boy Advance** | `ROMs/gba` | `gpsp_libretro_android.so` | Metal Slug Advance, Metroid |
 | **NES** | `ROMs/nes` | `fceumm_libretro_android.so` | Clássicos 8-bit |
+| **Atari 2600** | `ROMs/atari2600` | `stella_libretro_android.so` | Enduro, River Raid, Pitfall!, Keystone Kapers |
 
 > **Nota técnica:** Emuladores de PS2 (ex.: *Guitar Hero 1/2/3*, *Mortal Kombat Shaolin Monks*) e Wii exigem Android 64-bit (`arm64-v8a`), OpenGL ES 3.0+/Vulkan e mais RAM/CPU, portanto ficam fora do escopo deste aparelho.
 

@@ -269,6 +269,32 @@ GAMES = [
         r"^Castlevania - Symphony of the Night \(USA\)\.png$",
         r"^Castlevania - Symphony of the Night \(USA.*\).*\.png$",
     ]),
+
+    # Atari 2600 (6)
+    ("atari2600", "Enduro", ["Atari_-_2600"], [
+        r"^Enduro \(USA\)\.png$",
+        r"^Enduro \(.*\.png$",
+    ]),
+    ("atari2600", "River Raid", ["Atari_-_2600"], [
+        r"^River Raid \(USA\)\.png$",
+        r"^River Raid \(.*\.png$",
+    ]),
+    ("atari2600", "Pitfall!", ["Atari_-_2600"], [
+        r"^Pitfall! - Pitfall Harry's Jungle Adventure \(USA\)\.png$",
+        r"^Pitfall!.*\.png$",
+    ]),
+    ("atari2600", "Keystone Kapers", ["Atari_-_2600"], [
+        r"^Keystone Kapers \(USA\)\.png$",
+        r"^Keystone Kapers.*\.png$",
+    ]),
+    ("atari2600", "Frostbite", ["Atari_-_2600"], [
+        r"^Frostbite \(USA\)\.png$",
+        r"^Frostbite.*\.png$",
+    ]),
+    ("atari2600", "H.E.R.O.", ["Atari_-_2600"], [
+        r"^H\.E\.R\.O\. \(USA\)\.png$",
+        r"^H\.E\.R\.O\..*\.png$",
+    ]),
 ]
 
 

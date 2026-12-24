@@ -2,7 +2,7 @@
 
 > **Autor / Idealizador:** Giovanne da Silva Bordotti  
 > **Repositório:** `https://github.com/GiovanneBordotti/retro-emulator`  
-> **Versão atual do APK:** `v1.0.2` (`versionCode = 3`, `151 KB` assinado em `releases/retro-emulator-launcher.apk`)  
+> **Versão atual do APK:** `v1.0.3` (`versionCode = 4`, `151 KB` assinado em `releases/retro-emulator-launcher.apk`)  
 > **Finalidade deste documento:** fornecer contexto técnico completo (hardware real auditado, decisões de arquitetura, mapa do código, histórico de testes em campo e pontos críticos) para revisão técnica por outro engenheiro ou assistente de IA (ex.: Claude).
 
 ---
@@ -42,7 +42,7 @@ Os dados abaixo foram coletados diretamente no aparelho físico (**Meoflix FLIXT
 | **Neo Geo** *(Metal Slug 1, 2, X, 3, 4, 5, KOF '98/2002)* | `fbneo_libretro_android.so` (**FinalBurn Neo**) | **Alta (60 fps)** | Requer `neogeo.zip` compatível com FBNeo em `ROMs/neogeo/`. |
 | **Arcade Midway / MAME** *(Mortal Kombat 1, 2, 3, UMK3)* | `mame2003_plus_libretro_android.so` (**MAME 2003-Plus**) | **Alta (60 fps)** | Exige romset **MAME 0.78 / MAME 2003-Plus** (`Non-Merged`). |
 | **PlayStation 1** *(Mortal Kombat Trilogy, MK4, Street Fighter EX2 Plus)* | `pcsx_rearmed_libretro_android.so` (**PCSX ReARMed**) | **Alta (60 fps)** | Preferir `.chd` (USA/NTSC 60 Hz). Suporta `.cue` + `.bin`. |
-| **SNES / Mega Drive / GBA / NES** | `snes9x2010`, `genesis_plus_gx`, `gpsp`, `fceumm` | **Alta (60 fps)** | Todos otimizados para ARMv7 32-bit. |
+| **SNES / Mega Drive / GBA / NES / Atari 2600** | `snes9x2010`, `genesis_plus_gx`, `gpsp`, `fceumm`, `stella` | **Alta (60 fps)** | Todos otimizados para ARMv7 32-bit. |
 | **N64 / Dreamcast / PSP 3D** | — | **Limitada / gargalos** | 390 MB de RAM livres + Mali-450 GL ES 2.0 limitam 3D pesado. |
 | **PS2 / GameCube / Wii / Clone Hero** *(Guitar Hero 1, 2, 3, MK PS2)* | — | **Inviável** | 4 travas físicas: Android 32-bit, GPU só GL ES 2.0, 1 GB RAM e CPU Cortex-A53. |
 
