@@ -135,9 +135,12 @@ object LauncherSettings {
         }
 
         val autoconfigDirFromCfg = extractCfgValue(existingLines, "joypad_autoconfig_dir")
-        installPs2GamepadAutoconfig(retroArchPkg, autoconfigDirFromCfg)
+        val redirectAutoconfigRoot = installPs2GamepadAutoconfig(retroArchPkg, autoconfigDirFromCfg)
 
         val overrides = buildOverridesMap(prefs)
+        if (redirectAutoconfigRoot != null) {
+            overrides["joypad_autoconfig_dir"] = redirectAutoconfigRoot.absolutePath
+        }
         if (resetPlayer1Binds) {
             // Apply clean PS2 USB (188..199 + Hat) fallback binds for Port 1 as well
             overrides.putAll(buildPs2Player1Binds())
@@ -218,15 +221,28 @@ object LauncherSettings {
         }
     }
 
-    private fun installPs2GamepadAutoconfig(retroArchPkg: String, cfgAutoconfigDir: String?) {
+    /**
+     * Installs PS2 USB (0079:0006) autoconfig profiles into RetroArch's autoconfig/android/ folder.
+     * Returns an external autoconfig root to write into `joypad_autoconfig_dir` ONLY if the
+     * existing configured autoconfig directory is private/unwritable (e.g. /data/user/0/...).
+     */
+    private fun installPs2GamepadAutoconfig(retroArchPkg: String, cfgAutoconfigDir: String?): File? {
         val sdcard = Environment.getExternalStorageDirectory()
-        val candidateDirs = LinkedHashSet<File>()
+        val externalPkgRoot = File(sdcard, "Android/data/$retroArchPkg/files/autoconfig")
+        val legacyRoot = File(sdcard, "RetroArch/autoconfig")
 
-        if (!cfgAutoconfigDir.isNullOrBlank() && !cfgAutoconfigDir.startsWith(":")) {
-            candidateDirs.add(File(cfgAutoconfigDir, "android"))
+        val configuredRoot = if (!cfgAutoconfigDir.isNullOrBlank() && !cfgAutoconfigDir.startsWith(":")) {
+            File(cfgAutoconfigDir)
+        } else {
+            null
         }
-        candidateDirs.add(File(sdcard, "Android/data/$retroArchPkg/files/autoconfig/android"))
-        candidateDirs.add(File(sdcard, "RetroArch/autoconfig/android"))
+
+        val candidateRoots = LinkedHashSet<File>()
+        if (configuredRoot != null) {
+            candidateRoots.add(configuredRoot)
+        }
+        candidateRoots.add(externalPkgRoot)
+        candidateRoots.add(legacyRoot)
 
         // Always include the exact Windows-detected name + live Android InputDevice name if plugged in
         val detected = findConnectedPs2Device()
@@ -252,17 +268,28 @@ object LauncherSettings {
             )
         }
 
-        for (dir in candidateDirs) {
+        var wroteToConfiguredRoot = false
+        var firstWritableFallbackRoot: File? = null
+
+        for (root in candidateRoots) {
+            val androidDir = File(root, "android")
             try {
-                dir.mkdirs()
-                if (!dir.isDirectory || !dir.canWrite()) continue
+                androidDir.mkdirs()
+                if (!androidDir.isDirectory || !androidDir.canWrite()) continue
                 for ((fileName, content) in profiles) {
-                    File(dir, fileName).writeText(content, Charsets.UTF_8)
+                    File(androidDir, fileName).writeText(content, Charsets.UTF_8)
+                }
+                if (configuredRoot != null && root.absolutePath == configuredRoot.absolutePath) {
+                    wroteToConfiguredRoot = true
+                } else if (firstWritableFallbackRoot == null) {
+                    firstWritableFallbackRoot = root
                 }
             } catch (_: Exception) {
                 // Ignore unwritable fallback paths
             }
         }
+
+        return if (wroteToConfiguredRoot) null else firstWritableFallbackRoot
     }
 
     private fun findConnectedPs2Device(): InputDevice? {
@@ -375,13 +402,15 @@ object LauncherSettings {
         map["run_ahead_enabled"] = "false"
         map["input_overlay_enable"] = "false"
         map["input_overlay_hide_in_menu"] = "true"
-        // Enable BOTH mouse & pointer clicks in RetroArch menus so mouse always confirms reliably
+        // Enable BOTH mouse & pointer clicks + allow ALL connected controllers/remotes to navigate menu
         map["menu_mouse_enable"] = "true"
         map["menu_pointer_enable"] = "true"
+        map["all_users_control_menu"] = "true"
         // Ensure Android joypad driver + Left Analog acts as D-Pad (works with ANALOG LED on OR off!)
         map["input_joypad_driver"] = "android"
         map["input_autodetect_enable"] = "true"
         map["input_player1_analog_dpad_mode"] = "1"
+        map["input_player2_analog_dpad_mode"] = "1"
         map["input_menu_toggle_gamepad_combo"] = prefs.menuCombo.raValue.toString()
         map["input_quit_gamepad_combo"] = prefs.quitCombo.raValue.toString()
         map["quit_press_twice"] = "false"
