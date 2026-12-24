@@ -50,7 +50,7 @@ retro-emulator/
 ## Como usar (passo a passo)
 
 ### 1. Obter os APKs
-- **Retro Emulator Launcher (já compilado, `v1.0.2`):** disponível diretamente em [`releases/retro-emulator-launcher.apk`](releases/retro-emulator-launcher.apk) *(ou compile você mesmo com `cd launcher && .\gradlew.bat assembleRelease`)*.
+- **Retro Emulator Launcher (já compilado, `v1.0.4`):** disponível diretamente em [`releases/retro-emulator-launcher.apk`](releases/retro-emulator-launcher.apk) *(inclui perfil pré-configurado para controle PS2 USB `0079:0006` e botão de reparo automático de controles em `CONFIG`)* *(ou compile você mesmo com `cd launcher && .\gradlew.bat assembleRelease`)*.
 - **RetroArch 32-bit oficial (`armeabi-v7a`, `175 MB`):** como ultrapassa o limite de 100 MB por arquivo do GitHub, baixe diretamente via script:
   ```powershell
   .\scripts\download-retroarch-32bit.ps1

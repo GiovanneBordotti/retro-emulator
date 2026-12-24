@@ -2,7 +2,7 @@
 
 > **Autor / Idealizador:** Giovanne da Silva Bordotti  
 > **Repositório:** `https://github.com/GiovanneBordotti/retro-emulator`  
-> **Versão atual do APK:** `v1.0.3` (`versionCode = 4`, `151 KB` assinado em `releases/retro-emulator-launcher.apk`)  
+> **Versão atual do APK:** `v1.0.4` (`versionCode = 5`, `158 KB` assinado em `releases/retro-emulator-launcher.apk`)  
 > **Finalidade deste documento:** fornecer contexto técnico completo (hardware real auditado, decisões de arquitetura, mapa do código, histórico de testes em campo e pontos críticos) para revisão técnica por outro engenheiro ou assistente de IA (ex.: Claude).
 
 ---

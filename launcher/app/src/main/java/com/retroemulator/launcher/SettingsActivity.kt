@@ -8,6 +8,7 @@ import android.os.Bundle
 import android.provider.Settings
 import android.view.InputDevice
 import android.view.KeyEvent
+import android.view.MotionEvent
 import android.view.View
 import android.widget.Button
 import android.widget.LinearLayout
@@ -44,9 +45,13 @@ class SettingsActivity : Activity() {
     private lateinit var txtComboSummary: TextView
 
     private lateinit var btnSettingsBack: Button
+    private lateinit var btnRepairPs2Controls: Button
     private lateinit var btnMapRetroArch: Button
     private lateinit var btnSetHomeLauncher: Button
     private lateinit var btnResetDefaults: Button
+
+    private var lastMotionDir = 0
+    private var lastMotionMs = 0L
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -68,9 +73,51 @@ class SettingsActivity : Activity() {
         refreshVolumeText()
     }
 
+    override fun onGenericMotionEvent(event: MotionEvent): Boolean {
+        if ((event.source and InputDevice.SOURCE_CLASS_JOYSTICK) != 0 &&
+            event.action == MotionEvent.ACTION_MOVE
+        ) {
+            val hatX = event.getAxisValue(MotionEvent.AXIS_HAT_X)
+            val hatY = event.getAxisValue(MotionEvent.AXIS_HAT_Y)
+            val dx = if (kotlin.math.abs(hatX) > 0.5f) hatX else event.getAxisValue(MotionEvent.AXIS_X)
+            val dy = if (kotlin.math.abs(hatY) > 0.5f) hatY else event.getAxisValue(MotionEvent.AXIS_Y)
+
+            val dir = when {
+                dx < -0.5f -> 1
+                dx > 0.5f -> 2
+                dy < -0.5f -> 3
+                dy > 0.5f -> 4
+                else -> 0
+            }
+            val now = android.os.SystemClock.uptimeMillis()
+            if (dir == 0) {
+                lastMotionDir = 0
+                return super.onGenericMotionEvent(event)
+            }
+            if (dir == lastMotionDir && (now - lastMotionMs) < 180L) return true
+            lastMotionDir = dir
+            lastMotionMs = now
+
+            val devName = event.device?.name?.trim() ?: "Gamepad"
+            txtLastButton.text = "Eixo detectado: ${when (dir) { 1 -> "ESQUERDA"; 2 -> "DIREITA"; 3 -> "CIMA"; else -> "BAIXO" }}\nDispositivo: $devName"
+
+            when (dir) {
+                1 -> adjustFocusedSetting(-1)
+                2 -> adjustFocusedSetting(+1)
+                3 -> currentFocus?.focusSearch(View.FOCUS_UP)?.requestFocus()
+                4 -> currentFocus?.focusSearch(View.FOCUS_DOWN)?.requestFocus()
+            }
+            return true
+        }
+        return super.onGenericMotionEvent(event)
+    }
+
     override fun dispatchKeyEvent(event: KeyEvent): Boolean {
         if (event.action == KeyEvent.ACTION_DOWN) {
-            val deviceName = event.device?.name ?: "Teclado / Controle"
+            val dev = event.device
+            val deviceName = dev?.let {
+                "${it.name.trim()} [${String.format("%04x:%04x", it.vendorId and 0xFFFF, it.productId and 0xFFFF)}]"
+            } ?: "Teclado / Controle"
             val keyName = KeyEvent.keyCodeToString(event.keyCode).removePrefix("KEYCODE_")
             txtLastButton.text = "Último comando: $keyName (código ${event.keyCode})\nDispositivo: $deviceName"
 
@@ -81,7 +128,13 @@ class SettingsActivity : Activity() {
                 KeyEvent.KEYCODE_DPAD_RIGHT -> {
                     if (adjustFocusedSetting(+1)) return true
                 }
+                KeyEvent.KEYCODE_BUTTON_2 -> {
+                    // Generic PS2 Circle (189): confirm / click focused item
+                    currentFocus?.performClick()
+                    return true
+                }
                 KeyEvent.KEYCODE_BUTTON_B,
+                KeyEvent.KEYCODE_BUTTON_3,
                 KeyEvent.KEYCODE_ESCAPE -> {
                     finish()
                     return true
@@ -112,6 +165,7 @@ class SettingsActivity : Activity() {
         txtComboSummary = findViewById(R.id.txtComboSummary)
 
         btnSettingsBack = findViewById(R.id.btnSettingsBack)
+        btnRepairPs2Controls = findViewById(R.id.btnRepairPs2Controls)
         btnMapRetroArch = findViewById(R.id.btnMapRetroArch)
         btnSetHomeLauncher = findViewById(R.id.btnSetHomeLauncher)
         btnResetDefaults = findViewById(R.id.btnResetDefaults)
@@ -127,6 +181,13 @@ class SettingsActivity : Activity() {
         rowQuitCombo.setOnClickListener { cycleQuitCombo(+1) }
 
         btnSettingsBack.setOnClickListener { finish() }
+
+        btnRepairPs2Controls.setOnClickListener {
+            val pkg = RetroArchLauncher.detectInstalledPackage(this) ?: "com.retroarch.ra32"
+            val result = LauncherSettings.repairRetroArchControls(this, pkg)
+            Toast.makeText(this, result.summary, Toast.LENGTH_LONG).show()
+            refreshConnectedControllers()
+        }
 
         btnMapRetroArch.setOnClickListener {
             val result = RetroArchLauncher.openRetroArch(this)
@@ -297,7 +358,8 @@ class SettingsActivity : Activity() {
             val isGamepad = (src and InputDevice.SOURCE_GAMEPAD) == InputDevice.SOURCE_GAMEPAD ||
                 (src and InputDevice.SOURCE_JOYSTICK) == InputDevice.SOURCE_JOYSTICK
             if (isGamepad && !dev.isVirtual) {
-                gamepads.add(dev.name)
+                val vidPid = String.format("%04x:%04x", dev.vendorId and 0xFFFF, dev.productId and 0xFFFF)
+                gamepads.add("${dev.name.trim()} [$vidPid]")
             }
         }
         txtControllersFound.text = if (gamepads.isEmpty()) {

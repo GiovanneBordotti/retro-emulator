@@ -12,6 +12,7 @@ import android.os.Build
 import android.os.Bundle
 import android.view.KeyEvent
 import android.view.LayoutInflater
+import android.view.MotionEvent
 import android.view.View
 import android.widget.AdapterView
 import android.widget.Button
@@ -139,22 +140,89 @@ class MainActivity : Activity() {
         }
     }
 
+    private var lastMotionDirection = 0
+    private var lastMotionTimeMs = 0L
+
+    override fun onGenericMotionEvent(event: MotionEvent): Boolean {
+        if ((event.source and android.view.InputDevice.SOURCE_CLASS_JOYSTICK) != 0 &&
+            event.action == MotionEvent.ACTION_MOVE
+        ) {
+            val hatY = event.getAxisValue(MotionEvent.AXIS_HAT_Y)
+            val axisY = event.getAxisValue(MotionEvent.AXIS_Y)
+            val hatX = event.getAxisValue(MotionEvent.AXIS_HAT_X)
+            val axisX = event.getAxisValue(MotionEvent.AXIS_X)
+
+            val dy = if (kotlin.math.abs(hatY) > 0.5f) hatY else axisY
+            val dx = if (kotlin.math.abs(hatX) > 0.5f) hatX else axisX
+
+            val dir = when {
+                dy < -0.5f -> 1 // UP
+                dy > 0.5f -> 2  // DOWN
+                dx < -0.5f -> 3 // LEFT
+                dx > 0.5f -> 4  // RIGHT
+                else -> 0
+            }
+            val now = android.os.SystemClock.uptimeMillis()
+            if (dir == 0) {
+                lastMotionDirection = 0
+                return super.onGenericMotionEvent(event)
+            }
+            if (dir == lastMotionDirection && (now - lastMotionTimeMs) < 170L) {
+                return true
+            }
+            lastMotionDirection = dir
+            lastMotionTimeMs = now
+
+            when (dir) {
+                1 -> moveSelectionBy(-1)
+                2 -> moveSelectionBy(+1)
+                3 -> selectFilterTab((activeFilterIndex - 1 + filterOptions.size) % filterOptions.size)
+                4 -> selectFilterTab((activeFilterIndex + 1) % filterOptions.size)
+            }
+            return true
+        }
+        return super.onGenericMotionEvent(event)
+    }
+
+    private fun moveSelectionBy(delta: Int) {
+        if (visibleGames.isEmpty()) return
+        val next = (selectedGameIndex + delta + visibleGames.size) % visibleGames.size
+        selectGame(next)
+        gameListView.setSelection(next)
+        gameListView.requestFocus()
+    }
+
     override fun dispatchKeyEvent(event: KeyEvent): Boolean {
         if (event.action == KeyEvent.ACTION_DOWN) {
             when (event.keyCode) {
                 KeyEvent.KEYCODE_BUTTON_L1,
+                KeyEvent.KEYCODE_BUTTON_5,
                 KeyEvent.KEYCODE_PAGE_UP -> {
                     selectFilterTab((activeFilterIndex - 1 + filterOptions.size) % filterOptions.size)
                     return true
                 }
 
                 KeyEvent.KEYCODE_BUTTON_R1,
+                KeyEvent.KEYCODE_BUTTON_6,
                 KeyEvent.KEYCODE_PAGE_DOWN -> {
                     selectFilterTab((activeFilterIndex + 1) % filterOptions.size)
                     return true
                 }
 
+                KeyEvent.KEYCODE_BUTTON_2,
+                KeyEvent.KEYCODE_BUTTON_3 -> {
+                    // Generic PS2 USB: Circle (189) or Cross (190) launches focused game or clicks focused button
+                    val focused = currentFocus
+                    if (focused is Button) {
+                        focused.performClick()
+                    } else if (visibleGames.isNotEmpty()) {
+                        launchSelectedGame()
+                    }
+                    return true
+                }
+
                 KeyEvent.KEYCODE_BUTTON_Y,
+                KeyEvent.KEYCODE_BUTTON_4,
                 KeyEvent.KEYCODE_F5 -> {
                     Toast.makeText(this, "Reescaneando ROMs...", Toast.LENGTH_SHORT).show()
                     triggerRomScan()
@@ -162,12 +230,14 @@ class MainActivity : Activity() {
                 }
 
                 KeyEvent.KEYCODE_BUTTON_X,
+                KeyEvent.KEYCODE_BUTTON_1,
                 KeyEvent.KEYCODE_MENU -> {
                     openRetroArchMenu()
                     return true
                 }
 
                 KeyEvent.KEYCODE_BUTTON_START,
+                KeyEvent.KEYCODE_BUTTON_10,
                 KeyEvent.KEYCODE_SETTINGS -> {
                     openSettingsScreen()
                     return true
